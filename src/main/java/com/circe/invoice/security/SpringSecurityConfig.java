@@ -5,11 +5,14 @@ import com.circe.invoice.security.jwt.AuthTokenFilter;
 import jakarta.annotation.Resource;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -74,11 +77,12 @@ public class SpringSecurityConfig {
   }
 
   @Bean
-  public CorsConfigurationSource corsConfigurationSource() {
+  public CorsConfigurationSource corsConfigurationSource(
+      @Value("${cors.allowed-origins}") List<String> allowedOrigins) {
     CorsConfiguration corsConfiguration = new CorsConfiguration();
     corsConfiguration.setAllowCredentials(true);
     corsConfiguration.setAllowedHeaders(Collections.singletonList("*"));
-    corsConfiguration.setAllowedOrigins(Collections.singletonList("*"));
+    corsConfiguration.setAllowedOrigins(allowedOrigins);
     corsConfiguration.setAllowedMethods(
         Arrays.asList(
             RequestMethod.POST.name(),
@@ -103,6 +107,7 @@ public class SpringSecurityConfig {
   @Bean
   public SecurityFilterChain configure(HttpSecurity httpSecurity) throws Exception {
     httpSecurity
+        .cors(Customizer.withDefaults())
         .csrf(AbstractHttpConfigurer::disable)
         .exceptionHandling(e -> e.authenticationEntryPoint(authEntryPointJwt))
         .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
