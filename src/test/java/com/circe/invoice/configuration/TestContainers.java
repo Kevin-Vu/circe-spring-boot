@@ -11,9 +11,9 @@ import org.springframework.test.annotation.DirtiesContext.ClassMode;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.TestPropertySource;
-import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 @Testcontainers
 @TestPropertySource(locations = {"classpath:test.properties"})
@@ -30,18 +30,16 @@ public class TestContainers {
   private static final String DB_PASS = "circe";
 
   @Container
-  public static PostgreSQLContainer<?> postgreSQLContainerData =
-        (PostgreSQLContainer<?>)
-            new PostgreSQLContainer("postgres:17.9")
+  public static PostgreSQLContainer postgreSQLContainerData =
+      new PostgreSQLContainer("postgres:17.9")
                 .withInitScript("dump_circe_data.sql")
                 .withDatabaseName(DB_NAME_DATA)
                 .withUsername(DB_USER)
                 .withPassword(DB_PASS);
 
   @Container
-  public static PostgreSQLContainer<?> postgreSQLContainerReferential =
-      (PostgreSQLContainer<?>)
-          new PostgreSQLContainer("postgres:11.1")
+  public static PostgreSQLContainer postgreSQLContainerReferential =
+      new PostgreSQLContainer("postgres:11.1")
               .withInitScript("dump_circe_referential.sql")
               .withDatabaseName(DB_NAME_REFERENTIAL)
               .withUsername(DB_USER)
